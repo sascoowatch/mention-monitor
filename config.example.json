@@ -1,0 +1,4 @@
+{
+  "terms": ["Example Festival", "The Loft Venue", "Sounds Good Tour"],
+  "ignore": ["cancelled", "postponed"]
+}
