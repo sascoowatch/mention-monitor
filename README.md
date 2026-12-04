@@ -1,46 +1,23 @@
-# Mention monitor
+# mention-monitor
 
-A Python script that checks Google News RSS and Instagram for new mentions of named brands, events or venues and sends matches to Slack.
+Watches Google News (and Instagram if you want) for mentions of names you care about — brands, events, venues — and pings Slack when it finds something new. Runs as a dry run if no Slack webhook is set.
 
-## How it works
-
-For each term in `config.json`, the script searches Google News RSS and, if Instagram credentials are set, searches Instagram by hashtag. An item passes the filter if it mentions the term in its title or description and contains none of the words in the `ignore` list. Seen links are stored in `seen.json`, so the same story is never reported twice. If a source fails for a term, the script skips it and carries on with the rest.
-
-If `SLACK_WEBHOOK_URL` is set in the environment, matches are posted to Slack. If it is not set, the script prints results as a dry run and writes nothing.
+No dependencies. Standard library only.
 
 ## Setup
 
-Copy `config.example.json` to `config.json` and edit it to set your terms and ignored words.
+```
+copy config.example.json config.json
+```
+
+Edit `config.json` with the names you want to track and any words that should disqualify a result.
 
 ```json
 {
-  "terms": ["Example Festival", "The Loft Venue", "Sounds Good Tour"],
+  "terms": ["Example Festival", "The Loft Venue"],
   "ignore": ["cancelled", "postponed"]
 }
 ```
-
-### Slack (optional)
-
-```
-set SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
-```
-
-### Instagram via Meta Graph API (optional)
-
-Instagram search requires a Facebook App with an Instagram Business or Creator account connected to it. Once you have that:
-
-1. Generate a User Access Token with the `instagram_basic` permission in the Graph API Explorer.
-2. Find your Instagram Business Account's numeric user ID (`GET /me?fields=id` with your token).
-3. Set both environment variables before running:
-
-```
-set META_ACCESS_TOKEN=your_token_here
-set META_IG_USER_ID=your_ig_user_id_here
-```
-
-The script searches Instagram by converting each term to a hashtag (spaces removed, lowercase). It only runs the Instagram source when both variables are set.
-
-User Access Tokens expire after 60 days. Exchange yours for a long-lived token to extend this to 90 days, or regenerate it when it expires. See `.env.example` for the exchange endpoint.
 
 ## Run
 
@@ -48,22 +25,29 @@ User Access Tokens expire after 60 days. Exchange yours for a long-lived token t
 py monitor.py
 ```
 
+## Slack (optional)
+
+```
+set SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+```
+
+## Instagram (optional)
+
+Needs a Facebook App with an Instagram Business or Creator account connected. Then:
+
+1. Generate a User Access Token in Graph API Explorer with `instagram_basic` permission
+2. Get your IG user ID — `GET /me?fields=id` with your token
+3. Set both before running:
+
+```
+set META_ACCESS_TOKEN=...
+set META_IG_USER_ID=...
+```
+
+Tokens expire after 60 days. See `.env.example` for how to extend to 90.
+
 ## Test
 
 ```
 py test_monitor.py
 ```
-
-The tests run offline using sample feed data and cover RSS parsing, filtering, duplicate detection, Instagram source filtering, and deduplication across sources.
-
-## Files
-
-| File | Purpose |
-|------|---------|
-| `monitor.py` | Main script |
-| `config.example.json` | Example configuration |
-| `test_monitor.py` | Offline tests |
-| `seen.json` | Auto-created on first run; stores seen links |
-| `.gitignore` | Excludes `config.json`, `seen.json` and cache |
-
-Python standard library only. No dependencies.
