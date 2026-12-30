@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Dead Man's Switch{% endblock %}
+{% block content %}
+<nav>
+  <strong>Dead Man's Switch</strong>
+  <a href="/signout">Sign out</a>
+</nav>
+
+<div class="card">
+  <div class="row">
+    <div>
+      <span class="label">Status</span>
+      <span class="status-{{ user.status }}">{{ user.status.replace('_', ' ') }}</span>
+    </div>
+    <div>
+      <span class="label">Next deadline</span>
+      {% if user.status == "executed" %}
+        —
+      {% elif user.status == "grace" %}
+        <strong style="color:#dc2626">Grace period active</strong>
+      {% else %}
+        {{ deadline.strftime('%Y-%m-%d') }}
+        <span style="color:#6b7280">({{ days_until }} day{% if days_until != 1 %}s{% endif %})</span>
+      {% endif %}
+    </div>
+    <form method="post" action="/checkin">
+      <button type="submit"{% if user.status == "executed" %} disabled{% endif %}>✓ Check in now</button>
+    </form>
+  </div>
+  {% if user.status == "grace" %}
+  <p style="color:#dc2626; margin-top:0.75rem;">
+    Your deadline passed. Actions will execute when the grace period expires.
+    Check in now to cancel.
+  </p>
+  {% endif %}
+</div>
+
+<hr>
+<h3>Settings</h3>
+<form method="post" action="/settings" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+  <label style="display:flex; align-items:center; gap:0.5rem;">
+    Check-in every
+    <input type="number" name="interval_days" value="{{ user.interval_days }}"
+           min="1" max="365" style="width:70px; margin:0;">
+    days
+  </label>
+  <button type="submit" class="secondary">Save</button>
+</form>
+
+<hr>
+<h3>Actions
+  <span style="font-size:0.8rem; font-weight:400; color:#6b7280;">
+    — executed in order when your switch fires
+  </span>
+</h3>
+
+{% for action in actions %}
+<div class="card row">
+  <div style="flex:1">
+    <strong>{{ action.label }}</strong>
+    <span style="color:#6b7280; font-size:0.85rem;"> ({{ action.action_type }}, #{{ action.exec_order + 1 }})</span>
+  </div>
+  <form method="post" action="/actions/{{ action.id }}/delete">
+    <button type="submit" class="danger"
+            onclick="return confirm('Delete action \'{{ action.label }}\'?')">Delete</button>
+  </form>
+</div>
+{% else %}
+<p style="color:#6b7280;">No actions yet. Add one below.</p>
+{% endfor %}
+
+{% if action_limit_reached %}
+<p style="color:#6b7280; font-size:0.9rem; margin-top:0.5rem;">
+  Free tier allows 1 action. Upgrade to Pro for unlimited.
+</p>
+{% else %}
+<details style="margin-top:1rem;">
+  <summary>+ Add action</summary>
+  <div style="margin-top:1rem;">
+    <label class="label">Action type</label>
+    <select id="type-select" onchange="
+      document.getElementById('form-email').style.display = this.value==='send_email'?'block':'none';
+      document.getElementById('form-webhook').style.display = this.value==='webhook'?'block':'none';
+    ">
+      <option value="">Select…</option>
+      <option value="send_email">Send email</option>
+      <option value="webhook">Webhook (POST)</option>
+    </select>
+
+    <div id="form-email" style="display:none">
+      <form method="post" action="/actions">
+        <input type="hidden" name="action_type" value="send_email">
+        <label class="label">Label (shown in logs)</label>
+        <input type="text" name="label" placeholder="Farewell letter" required>
+        <label class="label">Send to</label>
+        <input type="email" name="to_email" placeholder="recipient@example.com" required>
+        <label class="label">Subject</label>
+        <input type="text" name="subject" placeholder="A message for you">
+        <label class="label">Body</label>
+        <textarea name="body" rows="5" placeholder="Write your message here…"></textarea>
+        <button type="submit">Save action</button>
+      </form>
+    </div>
+
+    <div id="form-webhook" style="display:none">
+      <form method="post" action="/actions">
+        <input type="hidden" name="action_type" value="webhook">
+        <label class="label">Label</label>
+        <input type="text" name="label" placeholder="Notify service" required>
+        <label class="label">URL to POST to</label>
+        <input type="url" name="webhook_url" placeholder="https://hooks.example.com/…" required>
+        <button type="submit">Save action</button>
+      </form>
+    </div>
+  </div>
+</details>
+{% endif %}
+
+{% if logs %}
+<hr>
+<h3>Execution log</h3>
+{% for log in logs %}
+<div style="font-size:0.85rem; color:#6b7280; margin:0.25rem 0;">
+  {{ log.ran_at.strftime('%Y-%m-%d %H:%M') }}
+  — action #{{ log.action_id }}
+  — <span style="color:{% if log.result == 'success' %}#16a34a{% else %}#dc2626{% endif %}">{{ log.result }}</span>
+  {% if log.detail %}<br><span style="margin-left:1rem;">{{ log.detail }}</span>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

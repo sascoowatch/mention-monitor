@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dead Man's Switch</h1>
+<p>
+  Set a check-in interval. If you stop checking in, your pre-configured actions
+  execute automatically — send files to people, post a farewell message, trigger
+  webhooks. The things a will can't do.
+</p>
+
+<div class="card">
+  <strong>Get started — enter your email</strong>
+  <form method="post" action="/signup">
+    <span class="label">Email address</span>
+    <input type="email" name="email" placeholder="you@example.com" required autofocus>
+    <button type="submit">Send sign-in link</button>
+  </form>
+</div>
+
+<p style="color:#6b7280; font-size:0.9rem; margin-top:2rem;">
+  Free tier: 1 action. Pro: unlimited actions + all action types.
+</p>
+{% endblock %}

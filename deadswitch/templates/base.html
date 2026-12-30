@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dead Man's Switch{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 680px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+      color: #1a1a1a;
+      background: #fafafa;
+      line-height: 1.6;
+    }
+    a { color: #2563eb; }
+    input, textarea, select {
+      font: inherit;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0.4rem 0.6rem;
+      width: 100%;
+      margin: 0.25rem 0 0.75rem;
+    }
+    button, input[type=submit] {
+      font: inherit;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 0.45rem 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    button.secondary { background: #6b7280; }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin: 0.75rem 0;
+      background: #fff;
+    }
+    .status-active  { color: #16a34a; font-weight: 600; }
+    .status-warning_sent { color: #d97706; font-weight: 600; }
+    .status-grace   { color: #dc2626; font-weight: 700; }
+    .status-executed { color: #6b7280; font-weight: 600; }
+    .status-paused  { color: #6b7280; }
+    .label { font-size: 0.8rem; color: #6b7280; display: block; margin-bottom: 0.1rem; }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 1.5rem 0; }
+    details summary { cursor: pointer; color: #2563eb; user-select: none; }
+    .row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .row form { margin: 0; }
+    nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    nav strong { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+{% block content %}{% endblock %}
+</body>
+</html>
